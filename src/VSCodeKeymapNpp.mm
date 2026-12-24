@@ -19,13 +19,14 @@
 //     never emits SCN_KEY, beNotified() carries no key-press notification, and
 //     there is no NSEvent monitor / responder pre-empt exposed to plugins. So a
 //     plugin cannot intercept or swallow a keystroke the way WH_GETMESSAGE does.
-//   * FuncItem._pShKey is ignored by the host (a literal `// TODO` in
-//     NppPluginManager.mm) — even a plugin's OWN command shortcut is a no-op.
+//   * FuncItem._pShKey is honoured by hosts >= 1.1.4, but only for the
+//     plugin's OWN menu commands (Cmd/Ctrl chords) — it cannot rebind the
+//     host's commands, which is what a keymap needs.
 //   * NPPM_GETSHORTCUTBYCMDID / NPPM_REMOVESHORTCUTBYCMDID are defined but
 //     unimplemented (the dispatcher's default case returns 0); there is no
 //     NPPM_* to assign a shortcut. NPPN_SHORTCUTREMAPPED is never broadcast.
-//   * NPPM_MENUCOMMAND only honours a 5-IDM whitelist, not the ~70 IDM_* the
-//     Windows plugin dispatches to.
+//   * NPPM_MENUCOMMAND dispatches the full IDM command map on current hosts,
+//     but invoking a command is not rebinding its key — still no help here.
 //   * SCI_ASSIGNCMDKEY pass-through exists but only rebinds Scintilla's built-in
 //     caret/edit commands (can't reach host menu commands) and is overwritten by
 //     the host on buffer activation — unusable for a faithful keymap.
@@ -108,7 +109,7 @@ const std::vector<Mapping> kKeymap = {
     {"openDocument:",           true,  false, false, false, 'O',  "Ctrl+O",            "Open file"},
     {"saveDocument:",           true,  false, false, false, 'S',  "Ctrl+S",            "Save"},
     {"saveDocumentAs:",         true,  false, true,  false, 'S',  "Ctrl+Shift+S",      "Save As"},
-    {"saveAllDocuments:",       true,  false, true,  false, 'K',  "Ctrl+K S",          "Save All (VSCode is a chord; bound to Cmd+Shift+K here)"},
+    {"saveAllDocuments:",       true,  true,  false, false, 'S',  "Ctrl+K S",          "Save All (VSCode is a chord; bound to Cmd+Option+S here)"},
     {"closeCurrentTab:",        true,  false, false, false, 'W',  "Ctrl+W",            "Close tab"},
     {"closeAllTabs:",           true,  false, true,  false, 'W',  "Ctrl+K Ctrl+W",     "Close All (VSCode is a chord; bound to Cmd+Shift+W here)"},
     {"openNewWindow:",          true,  false, true,  false, 'N',  "Ctrl+Shift+N",      "New window / instance"},
@@ -132,7 +133,7 @@ const std::vector<Mapping> kKeymap = {
     {"showFunctionList:",       true,  false, false, false, 'T',  "Ctrl+T",            "Go to Symbol (Function List)"},
     {"goToLine:",               true,  false, false, false, 'G',  "Ctrl+G",            "Go to line"},
     {"showFindPanel:",          true,  false, false, false, 'F',  "Ctrl+F",            "Find"},
-    {"showReplacePanel:",       true,  false, false, false, 'H',  "Ctrl+H",            "Replace"},
+    {"showReplacePanel:",       true,  true,  false, false, 'F',  "Ctrl+H",            "Replace — bound to Cmd+Option+F (VS Code's own macOS binding; Cmd+H is macOS Hide)"},
     {"showFindInFiles:",        true,  false, true,  false, 'F',  "Ctrl+Shift+F",      "Find in Files"},
     {"findNext:",               false, false, false, false, VK_F3,"F3",                "Find next"},
     {"findPrevious:",           false, false, true,  false, VK_F3,"Shift+F3",          "Find previous"},
